@@ -63,10 +63,12 @@ final class Model: ObservableObject {
     }
 
     func removeKey() {
-        KeyStore.delete()
-        hasKey = false
-        editingKey = false
-        clearOpenRouter()
+        do {
+            try KeyStore.delete()
+            hasKey = false
+            editingKey = false
+            clearOpenRouter()
+        } catch { openRouterError = error.localizedDescription }
     }
 
     private func clearOpenRouter() {

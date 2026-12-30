@@ -23,7 +23,10 @@ cat > "$app/Contents/Info.plist" <<'P'
 <key>LSUIElement</key><true/>
 </dict></plist>
 P
-codesign --force --sign "${SIGN_IDENTITY:--}" "$app"
+# A certificate keeps the app's identity the same across builds, so macOS keeps trusting it
+# with the saved key. Without one, fall back to an ad hoc signature.
+identity="${SIGN_IDENTITY:-$(security find-identity -v -p codesigning | awk '/Apple Development/ {print $2; exit}')}"
+codesign --force --sign "${identity:--}" "$app"
 if [[ "${1:-}" == --install ]]; then
   mkdir -p ~/Applications
   rm -rf ~/Applications/"AI Usage.app"

@@ -63,5 +63,11 @@ public enum KeyStore {
         }
     }
 
-    public static func delete() { SecItemDelete(query as CFDictionary) }
+    /// macOS may refuse this if a different build saved the key.
+    public static func delete() throws {
+        let status = SecItemDelete(query as CFDictionary)
+        guard status == errSecSuccess || status == errSecItemNotFound else {
+            throw UsageError.message("macOS didn't let this build remove the key. Delete \u{201C}AI Usage\u{201D} in Keychain Access.")
+        }
+    }
 }
